@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>MTC Bus Route Finder</title>
+</head>
+
+<body style="font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px;">
+
+    <h1>MTC Chennai Bus Route Finder</h1>
+    <p>Ask me in natural language! Examples:</p>
+    <ul>
+        <li>"from Tambaram to Thiruvanmiyur"</li>
+        <li>"bus from Parrys to Koyambedu"</li>
+        <li>"how to reach Adyar from Avadi?"</li>
+        <li>"chromepet to guindy"</li>
+    </ul>
+
+    <hr>
+
+    <!-- Chat area -->
+    <div id="chat"
+        style="border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: auto; margin-bottom: 10px; background: #f9f9f9;">
+        <p><b>Bot:</b> Hello! Tell me where you want to go.</p>
+    </div>
+
+    <!-- Input -->
+    <input type="text" id="msg" placeholder="Type your message..." style="width: 80%; padding: 10px; font-size: 16px;"
+        onkeypress="if(event.key==='Enter') sendMsg()">
+    <button onclick="sendMsg()" style="padding: 10px 20px; font-size: 16px;">Send</button>
+
+    <script>
+        function sendMsg() {
+            var input = document.getElementById('msg');
+            var msg = input.value.trim();
+            if (!msg) return;
+            input.value = '';
+
+            // Show user message
+            var chat = document.getElementById('chat');
+            chat.innerHTML += '<p><b>You:</b> ' + msg + '</p>';
+
+            // Send to backend
+            fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    var reply = data.reply.replace(/\n/g, '<br>');
+                    chat.innerHTML += '<p><b>Bot:</b><br>' + reply + '</p><hr>';
+                    chat.scrollTop = chat.scrollHeight;
+                })
+                .catch(function (err) {
+                    chat.innerHTML += '<p><b>Bot:</b> Error connecting to server.</p>';
+                });
+        }
+    </script>
+
+</body>
+
+</html>
